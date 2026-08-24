@@ -531,50 +531,30 @@ if ("serviceWorker" in navigator) {
 let deferredPrompt = null;
 const installBtn = $("#installBtn");
 
-function isStandalone() {
-  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
-}
-function showInstallUI() {
-  if (isStandalone()) return;
-  installBtn.classList.remove("hidden");
-}
-function hideInstallUI() {
-  installBtn.classList.add("hidden");
-}
-
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  showInstallUI();
 });
 
 async function triggerInstall() {
   if (deferredPrompt) {
     deferredPrompt.prompt();
     const choice = await deferredPrompt.userChoice.catch(() => null);
-    deferredPrompt = null;
-    hideInstallUI();
+    // keep button visible even after install — user asked for it to stay
     if (choice && choice.outcome === "accepted") toast("QuickSnap installed ✓");
+    // don't clear deferredPrompt permanently; keep it for re-install
     return;
   }
   if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
     toast("Tap Share → Add to Home Screen to install QuickSnap.");
   } else {
-    toast("Use your browser menu → Install / Add to Home Screen.");
+    toast("Use your browser menu → Install / Add to Home Screen to install again.");
   }
 }
 
 installBtn.addEventListener("click", triggerInstall);
 
 window.addEventListener("appinstalled", () => {
-  deferredPrompt = null;
-  hideInstallUI();
   toast("QuickSnap installed ✓");
+  // intentionally NOT hiding the button — it stays so user can reinstall any number of times
 });
-
-// iOS: show the nav icon so user can tap for instructions
-setTimeout(() => {
-  if (!deferredPrompt && !isStandalone() && /iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-    showInstallUI();
-  }
-}, 1500);
