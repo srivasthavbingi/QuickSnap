@@ -530,33 +530,16 @@ if ("serviceWorker" in navigator) {
 
 let deferredPrompt = null;
 const installBtn = $("#installBtn");
-const installBanner = $("#installBanner");
-const installBannerBtn = $("#installBannerBtn");
-const installDismiss = $("#installDismiss");
-const installClose = $("#installClose");
-const DISMISS_KEY = "qs-install-dismissed";
-const DISMISS_DAYS = 7;
 
 function isStandalone() {
   return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
 }
-function wasRecentlyDismissed() {
-  const v = localStorage.getItem(DISMISS_KEY);
-  if (!v) return false;
-  return Date.now() - Number(v) < DISMISS_DAYS * 24 * 60 * 60 * 1000;
-}
 function showInstallUI() {
-  if (isStandalone() || wasRecentlyDismissed()) return;
+  if (isStandalone()) return;
   installBtn.classList.remove("hidden");
-  installBanner.classList.remove("hidden");
 }
 function hideInstallUI() {
   installBtn.classList.add("hidden");
-  installBanner.classList.add("hidden");
-}
-function dismissInstall() {
-  localStorage.setItem(DISMISS_KEY, String(Date.now()));
-  hideInstallUI();
 }
 
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -574,7 +557,6 @@ async function triggerInstall() {
     if (choice && choice.outcome === "accepted") toast("QuickSnap installed ✓");
     return;
   }
-  // Fallback for iOS / browsers without beforeinstallprompt
   if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
     toast("Tap Share → Add to Home Screen to install QuickSnap.");
   } else {
@@ -583,9 +565,6 @@ async function triggerInstall() {
 }
 
 installBtn.addEventListener("click", triggerInstall);
-installBannerBtn.addEventListener("click", triggerInstall);
-installDismiss.addEventListener("click", dismissInstall);
-installClose.addEventListener("click", dismissInstall);
 
 window.addEventListener("appinstalled", () => {
   deferredPrompt = null;
@@ -593,9 +572,9 @@ window.addEventListener("appinstalled", () => {
   toast("QuickSnap installed ✓");
 });
 
-// For iOS where beforeinstallprompt never fires, show banner after delay if not standalone
+// iOS: show the nav icon so user can tap for instructions
 setTimeout(() => {
-  if (!deferredPrompt && !isStandalone() && !wasRecentlyDismissed() && /iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+  if (!deferredPrompt && !isStandalone() && /iPhone|iPad|iPod/i.test(navigator.userAgent)) {
     showInstallUI();
   }
-}, 3000);
+}, 1500);
