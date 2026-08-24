@@ -9,6 +9,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#7c3aed" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="QuickSnap" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
 </head>
 <body>
   <div class="bg-orbs" aria-hidden="true">
@@ -32,7 +42,10 @@
         <a href="#how">How it works</a>
         <a href="#features">Features</a>
       </nav>
-      <a href="#share" class="btn btn-primary nav-cta">Start sharing</a>
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-sm hidden" id="installBtn" title="Install QuickSnap on this device">⬇ Install app</button>
+        <a href="#share" class="btn btn-primary nav-cta">Start sharing</a>
+      </div>
     </div>
   </header>
 
@@ -209,6 +222,22 @@
   </footer>
 
   <div class="toast" id="toast"></div>
+
+  <div class="install-banner hidden" id="installBanner" role="dialog" aria-label="Install QuickSnap">
+    <div class="install-banner-inner glass">
+      <img src="/icons/icon-192.png" alt="" class="install-icon" />
+      <div class="install-text">
+        <strong>Install QuickSnap</strong>
+        <span>Add to your home screen for instant sharing — works on phone &amp; PC.</span>
+      </div>
+      <div class="install-actions">
+        <button class="btn btn-primary btn-sm" id="installBannerBtn">Install</button>
+        <button class="btn btn-ghost btn-sm" id="installDismiss">Not now</button>
+      </div>
+      <button class="install-close" id="installClose" aria-label="Dismiss">×</button>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>

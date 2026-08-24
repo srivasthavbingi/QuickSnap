@@ -1,0 +1,40 @@
+{
+  "name": "QuickSnap — Send files & text with a 4-digit code",
+  "short_name": "QuickSnap",
+  "description": "Drop in up to 50 files (500MB total) or paste text/code and get a 4-digit code. No accounts, no links, no email.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "browser"],
+  "orientation": "any",
+  "background_color": "#050507",
+  "theme_color": "#7c3aed",
+  "lang": "en",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Share files",
+      "url": "/#share",
+      "description": "Upload files and get a code"
+    },
+    {
+      "name": "Enter a code",
+      "url": "/#receive",
+      "description": "Retrieve a transfer with a 4-digit code"
+    }
+  ]
+}

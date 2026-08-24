@@ -522,3 +522,80 @@ if (window.matchMedia("(pointer: fine)").matches) {
     });
   });
 }
+
+/* ---------- PWA: service worker + install prompt ---------- */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+
+let deferredPrompt = null;
+const installBtn = $("#installBtn");
+const installBanner = $("#installBanner");
+const installBannerBtn = $("#installBannerBtn");
+const installDismiss = $("#installDismiss");
+const installClose = $("#installClose");
+const DISMISS_KEY = "qs-install-dismissed";
+const DISMISS_DAYS = 7;
+
+function isStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+}
+function wasRecentlyDismissed() {
+  const v = localStorage.getItem(DISMISS_KEY);
+  if (!v) return false;
+  return Date.now() - Number(v) < DISMISS_DAYS * 24 * 60 * 60 * 1000;
+}
+function showInstallUI() {
+  if (isStandalone() || wasRecentlyDismissed()) return;
+  installBtn.classList.remove("hidden");
+  installBanner.classList.remove("hidden");
+}
+function hideInstallUI() {
+  installBtn.classList.add("hidden");
+  installBanner.classList.add("hidden");
+}
+function dismissInstall() {
+  localStorage.setItem(DISMISS_KEY, String(Date.now()));
+  hideInstallUI();
+}
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  showInstallUI();
+});
+
+async function triggerInstall() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice.catch(() => null);
+    deferredPrompt = null;
+    hideInstallUI();
+    if (choice && choice.outcome === "accepted") toast("QuickSnap installed ✓");
+    return;
+  }
+  // Fallback for iOS / browsers without beforeinstallprompt
+  if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    toast("Tap Share → Add to Home Screen to install QuickSnap.");
+  } else {
+    toast("Use your browser menu → Install / Add to Home Screen.");
+  }
+}
+
+installBtn.addEventListener("click", triggerInstall);
+installBannerBtn.addEventListener("click", triggerInstall);
+installDismiss.addEventListener("click", dismissInstall);
+installClose.addEventListener("click", dismissInstall);
+
+window.addEventListener("appinstalled", () => {
+  deferredPrompt = null;
+  hideInstallUI();
+  toast("QuickSnap installed ✓");
+});
+
+// For iOS where beforeinstallprompt never fires, show banner after delay if not standalone
+setTimeout(() => {
+  if (!deferredPrompt && !isStandalone() && !wasRecentlyDismissed() && /iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    showInstallUI();
+  }
+}, 3000);

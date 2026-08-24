@@ -247,6 +247,10 @@ body {
 .nav-links a:hover { color: var(--text); }
 .nav-links a:hover::after { width: 100%; }
 
+.nav-actions { display: flex; align-items: center; gap: 10px; }
+#installBtn { border-color: rgba(139,92,246,0.45); color: #c4b5fd; }
+#installBtn:hover { background: rgba(139,92,246,0.15); }
+
 /* ---------- Hero ---------- */
 .hero {
   max-width: 1180px;
@@ -845,6 +849,40 @@ body {
 }
 @keyframes confettiFall {
   to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+/* ---------- Install banner (PWA) ---------- */
+.install-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 90;
+  width: min(560px, calc(100vw - 24px));
+  animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+.install-banner.hidden { display: none !important; }
+.install-banner-inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+}
+.install-icon { width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; }
+.install-text { flex: 1; min-width: 0; text-align: left; }
+.install-text strong { display: block; font-size: 14px; font-weight: 700; }
+.install-text span { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+.install-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.install-close {
+  background: none; border: none; color: var(--muted);
+  font-size: 22px; line-height: 1; cursor: pointer; padding: 4px 6px; flex-shrink: 0;
+}
+.install-close:hover { color: var(--text); }
+@media (max-width: 560px) {
+  .install-banner-inner { flex-wrap: wrap; }
+  .install-actions { width: 100%; justify-content: flex-end; }
 }
 
 /* ---------- Responsive ---------- */
