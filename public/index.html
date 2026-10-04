@@ -9,16 +9,25 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
-  <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#7c3aed" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="QuickSnap" />
-  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
+ <link rel="manifest" href="/manifest.json" />
+ <meta name="theme-color" content="#7c3aed" />
+ <meta name="mobile-web-app-capable" content="yes" />
+ <meta name="apple-mobile-web-app-capable" content="yes" />
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+ <meta name="apple-mobile-web-app-title" content="QuickSnap" />
+ <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+ <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+ <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+ <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
+  <!-- Three.js for Infinite Hole background -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+    }
+  }
+  </script>
 </head>
 <body>
   <div class="bg-orbs" aria-hidden="true">
@@ -27,6 +36,7 @@
     <div class="orb orb-3"></div>
     <div class="grid-overlay"></div>
   </div>
+  <canvas id="infinite-hole-canvas" aria-hidden="true"></canvas>
 
   <header class="nav reveal">
     <div class="nav-inner">
@@ -223,6 +233,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

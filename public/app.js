@@ -6,6 +6,28 @@ const MAX_FILE_COUNT = 50;
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
 
+/* ---------- Infinite Hole Background ---------- */
+import { createInfiniteHole } from './infinite-hole.js';
+
+document.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.getElementById('infinite-hole-canvas');
+  if (canvas) {
+    createInfiniteHole(canvas, {
+      background: '#050507',
+      color: '#7c3aed',
+      colors: ['#7c3aed', '#0057ff', '#c026d3'],
+      speed: 1.2,
+      spin: 12,
+      distance: 120,
+      thickness: 0.6,
+      camera: { cameraHeight: 5, perspective: 55 },
+      hole: { layers: 8, depth: 120, falloff: 1.8 },
+      waveGroup: { wave: 80, ripple: 60 },
+      interaction: { hoverSpeed: 180, clickPulse: 200 },
+    });
+  }
+});
+
 /* ---------- Helpers ---------- */
 function toast(msg, isError = false) {
   const el = $("#toast");
