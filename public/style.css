@@ -23,7 +23,7 @@ html { scroll-behavior: smooth; }
 
 body {
   font-family: var(--font);
-  background: var(--bg);
+  background: transparent;
   color: var(--text);
   min-height: 100vh;
   overflow-x: hidden;
@@ -49,11 +49,14 @@ body {
 #infinite-hole-canvas {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
+  pointer-events: none;
   width: 100%;
   height: 100%;
   display: block;
 }
+
+body > :not(#infinite-hole-canvas) { position: relative; z-index: 1; }
 
 /* ---------- Utility ---------- */
 .grad {
