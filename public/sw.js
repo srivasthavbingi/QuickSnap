@@ -1,10 +1,9 @@
-const CACHE = "quicksnap-v2";
+const CACHE = "quicksnap-v4";
 const SHELL = [
   "/",
   "/index.html",
   "/style.css",
   "/app.js",
-  "/infinite-hole.js",
   "/manifest.json",
   "/icons/icon-192.png",
   "/icons/icon-512.png"

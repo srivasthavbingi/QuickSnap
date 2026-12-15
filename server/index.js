@@ -56,11 +56,50 @@ async function connectWithRetry() {
     try {
       await connectDB();
       console.log("MongoDB connection established. DB features online.");
+      await ensureExpiryIndexes();
+      // Clean only truly-expired docs on boot (full 24h window respected).
+      try {
+        const n = await transferRoutes.purgeExpired();
+        if (n) console.log(`Boot purge removed ${n} expired transfers`);
+      } catch (e) {
+        console.error("Boot purge failed:", e.message);
+      }
+      console.log(
+        `Expiry policy: TRANSFER_TTL_HOURS=${process.env.TRANSFER_TTL_HOURS || 24} (transfers live a full 24h)`
+      );
       return;
     } catch (err) {
       console.error(`MongoDB connect failed: ${err.message}. Retrying in 10s...`);
       await new Promise((r) => setTimeout(r, 10000));
     }
+  }
+}
+
+// Guarantee the DB enforces expiry AT expiresAt (24h), never earlier:
+// - drops any legacy TTL index on expiresAt with a wrong window (e.g. 3600s = 1h,
+//   which is the classic cause of "expires after ~1 hour" bugs)
+// - creates the correct TTL index { expiresAt: 1 } expireAfterSeconds: 0
+async function ensureExpiryIndexes() {
+  try {
+    const col = mongoose.connection.db.collection("transfers");
+    const idx = await col.indexes();
+    for (const i of idx) {
+      const keys = i.key || {};
+      const isExpiresIdx =
+        Object.keys(keys).length === 1 && keys.expiresAt === 1 && i.name !== "_id_";
+      if (isExpiresIdx && i.expireAfterSeconds !== undefined && i.expireAfterSeconds !== 0) {
+        console.log(
+          `Removing legacy expiry index ${i.name} (expireAfterSeconds=${i.expireAfterSeconds}) — it caused early expiry`
+        );
+        await col.dropIndex(i.name);
+      }
+    }
+    const Transfer = require("./models/Transfer");
+    await Transfer.syncIndexes();
+    const after = await col.indexes();
+    console.log("DB indexes:", after.map((i) => `${i.name}${i.expireAfterSeconds !== undefined ? `(ttl:${i.expireAfterSeconds}s)` : ""}`).join(", "));
+  } catch (err) {
+    console.error("Index check failed (non-fatal):", err.message);
   }
 }
 

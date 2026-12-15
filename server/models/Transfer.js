@@ -17,7 +17,15 @@ const transferSchema = new mongoose.Schema(
     files: { type: [fileItemSchema], default: [] },
     content: { type: String, default: "" },
     size: { type: Number, default: 0 },
-    expiresAt: { type: Date, required: true, index: true },
+    expiresAt: {
+      type: Date,
+      required: true,
+      // Mongo auto-deletes the doc exactly when expiresAt passes
+      // (expireAfterSeconds: 0 = delete AT expiresAt, not before).
+      // This is the safety net so expiry is exactly 24h even if the
+      // in-process purge timer misses a cycle (sleep/restart/multi-instance).
+      index: { expires: 0 },
+    },
   },
   { timestamps: true }
 );

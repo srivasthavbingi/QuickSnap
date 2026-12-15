@@ -6,28 +6,6 @@ const MAX_FILE_COUNT = 50;
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
 
-/* ---------- Infinite Hole Background ---------- */
-import { createInfiniteHole } from './infinite-hole.js';
-
-document.addEventListener('DOMContentLoaded', () => {
-  const canvas = document.getElementById('infinite-hole-canvas');
-  if (canvas) {
-    createInfiniteHole(canvas, {
-      background: '#050507',
-      color: '#7c3aed',
-      colors: ['#7c3aed', '#0057ff', '#c026d3'],
-      speed: 1.2,
-      spin: 12,
-      distance: 120,
-      thickness: 0.6,
-      camera: { cameraHeight: 5, perspective: 55 },
-      hole: { layers: 8, depth: 120, falloff: 1.8 },
-      waveGroup: { wave: 80, ripple: 60 },
-      interaction: { hoverSpeed: 180, clickPulse: 200 },
-    });
-  }
-});
-
 /* ---------- Helpers ---------- */
 function toast(msg, isError = false) {
   const el = $("#toast");
@@ -54,16 +32,19 @@ function escapeHtml(str) {
 }
 
 function fileIconFor(name) {
-  const ext = (name.split(".").pop() || "").toLowerCase();
+  const raw = String(name || "");
+  const parts = raw.split(".");
+  const ext = parts.length > 1 ? parts.pop().toLowerCase() : "";
   const map = {
-    pdf: "📕", doc: "📄", docx: "📄", txt: "📝", md: "📝",
-    zip: "🗜️", rar: "🗜️", "7z": "🗜️",
-    mp3: "🎵", wav: "🎵", mp4: "🎬", mov: "🎬", avi: "🎬",
-    jpg: "🖼️", jpeg: "🖼️", png: "🖼️", gif: "🖼️", svg: "🖼️", webp: "🖼️",
-    js: "💻", ts: "💻", json: "🧾", py: "🐍", html: "🌐", css: "🎨",
-    exe: "⚙️", dmg: "⚙️", apk: "📱",
+    pdf: "PDF", doc: "DOC", docx: "DOC", txt: "TXT", md: "MD",
+    zip: "ZIP", rar: "RAR", "7z": "7Z",
+    mp3: "MP3", wav: "WAV", mp4: "MP4", mov: "MOV", avi: "AVI",
+    jpg: "JPG", jpeg: "JPG", png: "PNG", gif: "GIF", svg: "SVG", webp: "WEBP",
+    js: "JS", ts: "TS", json: "JSON", py: "PY", html: "HTML", css: "CSS",
+    exe: "EXE", dmg: "DMG", apk: "APK",
   };
-  return map[ext] || "📦";
+  const label = map[ext] || (ext ? ext.slice(0, 4).toUpperCase() : "FILE");
+  return escapeHtml(label);
 }
 
 async function api(path, options = {}) {
@@ -152,7 +133,7 @@ setTimeout(typeLoop, 600);
 
 /* ---------- Confetti ---------- */
 function confetti() {
-  const colors = ["#a78bfa", "#818cf8", "#60a5fa", "#e879f9", "#34d399", "#fbbf24"];
+  const colors = ["#d4472b", "#1b1813", "#ad3420", "#8a8174", "#f5f0e6"];
   for (let i = 0; i < 90; i++) {
     const piece = document.createElement("div");
     piece.className = "confetti-piece";
@@ -476,7 +457,7 @@ function renderReceived(data) {
           <div class="recv-file-name">${escapeHtml(f.name)}</div>
           <div class="recv-file-size">${formatBytes(f.size)}</div>
         </div>
-        <a class="btn btn-ghost btn-sm" href="${dlUrl}" download>⬇ Save</a>`;
+        <a class="btn btn-ghost btn-sm" href="${dlUrl}" download>Save</a>`;
       row.appendChild(rowHead);
 
       const preview = previewFor(f, viewUrl);
@@ -530,21 +511,6 @@ function previewFor(file, viewUrl) {
   return null;
 }
 
-/* ---------- Tilt effect on cards ---------- */
-if (window.matchMedia("(pointer: fine)").matches) {
-  $$(".feature-card, .step").forEach((card) => {
-    card.addEventListener("mousemove", (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      card.style.transform = `perspective(800px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 4).toFixed(2)}deg) translateY(-6px)`;
-    });
-    card.addEventListener("mouseleave", () => {
-      card.style.transform = "";
-    });
-  });
-}
-
 /* ---------- PWA: service worker + install prompt ---------- */
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
@@ -560,10 +526,17 @@ window.addEventListener("beforeinstallprompt", (e) => {
 
 async function triggerInstall() {
   if (deferredPrompt) {
-    deferredPrompt.prompt();
+    try {
+      const promptResult = deferredPrompt.prompt();
+      // Some browsers return a promise here; surface a helpful message if it fails.
+      if (promptResult && typeof promptResult.then === "function") await promptResult;
+    } catch {
+      toast("Use your browser menu → Install / Add to Home Screen to install again.");
+      return;
+    }
     const choice = await deferredPrompt.userChoice.catch(() => null);
     // keep button visible even after install — user asked for it to stay
-    if (choice && choice.outcome === "accepted") toast("QuickSnap installed ✓");
+    if (choice && choice.outcome === "accepted") toast("QuickSnap installed.");
     // don't clear deferredPrompt permanently; keep it for re-install
     return;
   }
@@ -577,6 +550,6 @@ async function triggerInstall() {
 installBtn.addEventListener("click", triggerInstall);
 
 window.addEventListener("appinstalled", () => {
-  toast("QuickSnap installed ✓");
+  toast("QuickSnap installed.");
   // intentionally NOT hiding the button — it stays so user can reinstall any number of times
 });

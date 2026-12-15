@@ -12,8 +12,8 @@ and the recipient opens everything **right inside the app** — images, video,
 audio, PDFs and code preview inline. Codes are **shareable** — anyone with the
 code can open the transfer — and **auto-expire after 24 hours**.
 
-Built with a Framer-inspired dark UI: animated gradient orbs, glassmorphism,
-scroll-reveal, animated counters, and confetti on success.
+Built with a print-inspired editorial UI: off-white paper, serif headlines,
+thin rules, and a single tomato-red accent.
 
 ---
 
@@ -26,7 +26,8 @@ scroll-reveal, animated counters, and confetti on success.
 - **Multi-user codes** — anyone with the code can open it, until it expires.
 - **Self-destructing** — transfers auto-expire after 24 hours (configurable).
 - **Zero accounts** — no sign-up, no email, no tracking.
-- **Animated UI** — glass cards, gradient orbs, smooth scroll animations.
+- **Animated UI** — paper-like surfaces, serif headlines, thin rules, scroll
+  reveals and confetti on success.
 
 ---
 
@@ -145,7 +146,7 @@ QuickSnap/
 ├── package.json
 ├── public/                   # static frontend
 │   ├── index.html            # single-page app
-│   ├── style.css             # Framer-inspired styles + animations
+│   ├── style.css             # editorial print theme
 │   └── app.js                # UI logic (tabs, upload, preview, confetti)
 ├── server/
 │   ├── index.js              # Express app + static serving

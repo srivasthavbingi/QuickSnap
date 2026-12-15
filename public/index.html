@@ -7,73 +7,51 @@
   <meta name="description" content="Drop in up to 50 files (500MB total) or paste text/code and get a 4-digit code. Open files right in the app. No accounts, no links, no email. Codes expire in 24 hours." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
- <link rel="manifest" href="/manifest.json" />
- <meta name="theme-color" content="#7c3aed" />
- <meta name="mobile-web-app-capable" content="yes" />
- <meta name="apple-mobile-web-app-capable" content="yes" />
- <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
- <meta name="apple-mobile-web-app-title" content="QuickSnap" />
- <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
- <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
- <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
- <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
-  <!-- Three.js for Infinite Hole background -->
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
-    }
-  }
-  </script>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#f5f0e6" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="QuickSnap" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
 </head>
 <body>
-  <div class="bg-orbs" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-    <div class="grid-overlay"></div>
-  </div>
-  <canvas id="infinite-hole-canvas" aria-hidden="true"></canvas>
-
-  <header class="nav reveal">
+  <header class="nav">
     <div class="nav-inner">
-      <a href="#" class="logo">
-        <span class="logo-mark">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>
-        </span>
-        Quick<span class="grad">Snap</span>
-      </a>
-      <nav class="nav-links">
+      <a href="#" class="logo">QuickSnap<span class="logo-dot">.</span></a>
+      <nav class="nav-links" aria-label="Primary">
         <a href="#share">Share</a>
         <a href="#receive">Receive</a>
         <a href="#how">How it works</a>
         <a href="#features">Features</a>
       </nav>
       <div class="nav-actions">
-        <button class="btn btn-ghost btn-sm" id="installBtn" title="Install QuickSnap on this device">⬇ Install app</button>
+        <button class="btn btn-ghost btn-sm" id="installBtn" title="Install QuickSnap on this device">Install app</button>
         <a href="#share" class="btn btn-primary nav-cta">Start sharing</a>
       </div>
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <section class="hero">
       <div class="hero-badge reveal">
-        <span class="pulse-dot"></span> No accounts · No links · No email
+        <span class="pulse-dot" aria-hidden="true"></span> No accounts · No links · No email
       </div>
       <h1 class="hero-title reveal">
-        Share <span class="grad">anything</span><br />with a 4-digit code
+        Share <em class="accent">anything</em><br /> with a 4-digit code
       </h1>
       <p class="hero-sub reveal" id="typed"></p>
       <div class="hero-cta reveal">
         <a href="#share" class="btn btn-primary btn-lg">
-          Start sharing <span class="arrow">→</span>
+          Start sharing <span class="arrow" aria-hidden="true">→</span>
         </a>
         <a href="#receive" class="btn btn-ghost btn-lg">
-          <span class="key-cap">#</span> Enter a code
+          <span class="key-cap" aria-hidden="true">#</span> Enter a code
         </a>
       </div>
       <div class="hero-stats reveal">
@@ -86,18 +64,19 @@
 
     <section id="share" class="panel-section">
       <div class="section-head reveal">
+        <span class="kicker">01 — Share</span>
         <h2>Send your file or text</h2>
         <p>Drag &amp; drop up to 50 files (500MB total), or paste text/code. Instantly get a 4-digit code.</p>
       </div>
 
-      <div class="share-card glass reveal">
+      <div class="share-card reveal">
         <div class="tabs">
           <button class="tab active" data-tab="file">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 2v7h7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 2v7h7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
             File
           </button>
           <button class="tab" data-tab="text">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M7 8h10M7 12h10M7 16h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 8h10M7 12h10M7 16h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             Text / Code
           </button>
         </div>
@@ -107,7 +86,7 @@
             <input type="file" id="fileInput" hidden multiple />
             <div class="dz-inner" id="dzInner">
               <div class="dz-icon">
-                <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0l-4 4m4-4l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               </div>
               <h3>Drag &amp; drop your files here</h3>
               <p>or <span class="link" id="browseLink">click to browse</span> — multiple files, up to 500MB total</p>
@@ -133,9 +112,8 @@
         </div>
 
         <div class="result hidden" id="result">
-          <div class="result-glow"></div>
           <div class="result-icon">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
           <h3>Your transfer code</h3>
           <div class="code-display" id="codeDisplay">0000</div>
@@ -151,13 +129,14 @@
 
     <section id="receive" class="panel-section">
       <div class="section-head reveal">
+        <span class="kicker">02 — Receive</span>
         <h2>Got a code?</h2>
         <p>Enter the 4-digit code to open your files or text — right here in the app.</p>
       </div>
 
-      <div class="receive-card glass reveal">
+      <div class="receive-card reveal">
         <div class="receive-input-wrap">
-          <input id="receiveInput" class="receive-input" maxlength="4" inputmode="numeric" placeholder="0000" autocomplete="off" />
+          <input id="receiveInput" class="receive-input" maxlength="4" inputmode="numeric" placeholder="0000" autocomplete="off" aria-label="4-digit transfer code" />
           <button class="btn btn-primary btn-lg" id="receiveBtn">Retrieve →</button>
         </div>
         <div class="receive-loading hidden" id="receiveLoading">
@@ -169,48 +148,52 @@
 
     <section id="how" class="panel-section">
       <div class="section-head reveal">
+        <span class="kicker">03 — How it works</span>
         <h2>How it works</h2>
         <p>Three simple steps. No account, no sign-up, no email — ever.</p>
       </div>
       <div class="steps">
         <div class="step reveal">
           <div class="step-num">01</div>
-          <div class="step-icon">📤</div>
-          <h3>Upload</h3>
-          <p>Drop in up to 50 files — 500MB total — or paste text/code. No account needed.</p>
+          <div class="step-body">
+            <h3>Upload</h3>
+            <p>Drop in up to 50 files — 500MB total — or paste text/code. No account needed.</p>
+          </div>
         </div>
         <div class="step reveal">
           <div class="step-num">02</div>
-          <div class="step-icon">🔢</div>
-          <h3>Get a code</h3>
-          <p>We hand you a 4-digit code, valid for 24 hours. Share it any way you like.</p>
+          <div class="step-body">
+            <h3>Get a code</h3>
+            <p>We hand you a 4-digit code, valid for 24 hours. Share it any way you like.</p>
+          </div>
         </div>
         <div class="step reveal">
           <div class="step-num">03</div>
-          <div class="step-icon">📥</div>
-          <h3>They retrieve</h3>
-          <p>The recipient enters the code and opens the files or reads the text right in the app.</p>
+          <div class="step-body">
+            <h3>They retrieve</h3>
+            <p>The recipient enters the code and opens the files or reads the text right in the app.</p>
+          </div>
         </div>
       </div>
     </section>
 
     <section id="features" class="panel-section">
       <div class="section-head reveal">
+        <span class="kicker">04 — Features</span>
         <h2>Built for speed &amp; privacy</h2>
         <p>Everything disappears after 24 hours — anyone with the code can access it meanwhile.</p>
       </div>
       <div class="feature-grid">
-        <div class="feature-card glass reveal"><div class="f-icon">⚡</div><h3>Instant</h3><p>Files upload fast and codes are generated in milliseconds.</p></div>
-        <div class="feature-card glass reveal"><div class="f-icon">🔒</div><h3>Private</h3><p>No accounts, no tracking, no email. Codes vanish after 24 hours.</p></div>
-        <div class="feature-card glass reveal"><div class="f-icon">⏳</div><h3>Self-destructing</h3><p>Transfers auto-expire after 24 hours. Nothing lingers.</p></div>
-        <div class="feature-card glass reveal"><div class="f-icon">🗂️</div><h3>Multiple files</h3><p>Send up to 50 files at once — any type, up to 500MB total.</p></div>
-        <div class="feature-card glass reveal"><div class="f-icon">👁️</div><h3>Open right here</h3><p>Images, video, audio, PDFs and code preview instantly in the app.</p></div>
-        <div class="feature-card glass reveal"><div class="f-icon">🌍</div><h3>Works anywhere</h3><p>Just a browser and a 4-digit code. No app to install.</p></div>
+        <div class="feature-card reveal"><span class="f-index">01</span><h3>Instant</h3><p>Files upload fast and codes are generated in milliseconds.</p></div>
+        <div class="feature-card reveal"><span class="f-index">02</span><h3>Private</h3><p>No accounts, no tracking, no email. Codes vanish after 24 hours.</p></div>
+        <div class="feature-card reveal"><span class="f-index">03</span><h3>Self-destructing</h3><p>Transfers auto-expire after 24 hours. Nothing lingers.</p></div>
+        <div class="feature-card reveal"><span class="f-index">04</span><h3>Multiple files</h3><p>Send up to 50 files at once — any type, up to 500MB total.</p></div>
+        <div class="feature-card reveal"><span class="f-index">05</span><h3>Open right here</h3><p>Images, video, audio, PDFs and code preview instantly in the app.</p></div>
+        <div class="feature-card reveal"><span class="f-index">06</span><h3>Works anywhere</h3><p>Just a browser and a 4-digit code. No app to install.</p></div>
       </div>
     </section>
 
     <section class="cta-section reveal">
-      <div class="cta-glow"></div>
       <h2>Ready to send your first file?</h2>
       <p>No sign-up. No downloads. Just a 4-digit code.</p>
       <a href="#share" class="btn btn-primary btn-lg">Get your code →</a>
@@ -219,10 +202,7 @@
 
   <footer class="footer reveal">
     <div class="footer-inner">
-      <a href="#" class="logo">
-        <span class="logo-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg></span>
-        Quick<span class="grad">Snap</span>
-      </a>
+      <a href="#" class="logo">QuickSnap<span class="logo-dot">.</span></a>
       <p>Files &amp; codes disappear after 24 hours — anyone with the code can open them.</p>
       <div class="footer-links">
         <a href="#share">Share</a><a href="#receive">Receive</a><a href="#how">How it works</a><a href="#features">Features</a>
@@ -231,7 +211,7 @@
     </div>
   </footer>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="app.js"></script>
 </body>

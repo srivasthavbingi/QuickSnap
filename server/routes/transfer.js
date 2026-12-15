@@ -8,9 +8,26 @@ const Transfer = require("../models/Transfer");
 const router = express.Router();
 
 const UPLOAD_DIR = path.join(__dirname, "../../uploads");
-const MAX_SIZE = Number(process.env.MAX_FILE_SIZE_MB || 500) * 1024 * 1024;
 const MAX_FILES = 50;
-const TTL_HOURS = Number(process.env.TRANSFER_TTL_HOURS || 24);
+
+// Read limits fresh on every request so a host env change (Render/Railway
+// dashboard edit) takes effect without relying on module-load-time values.
+// Falls back to 500MB / 24h and guards against bad values (NaN, <= 0).
+function getMaxSize() {
+  const mb = Number(process.env.MAX_FILE_SIZE_MB || 500);
+  const safeMb = Number.isFinite(mb) && mb > 0 ? mb : 500;
+  return safeMb * 1024 * 1024;
+}
+
+function getMaxMbLabel() {
+  const mb = Number(process.env.MAX_FILE_SIZE_MB || 500);
+  return Number.isFinite(mb) && mb > 0 ? mb : 500;
+}
+
+function getTTLHours() {
+  const h = Number(process.env.TRANSFER_TTL_HOURS || 24);
+  return Number.isFinite(h) && h > 0 ? h : 24;
+}
 
 function generateCode() {
   let code = "";
@@ -30,7 +47,7 @@ async function uniqueCode() {
 }
 
 function expiryDate() {
-  return new Date(Date.now() + TTL_HOURS * 60 * 60 * 1000);
+  return new Date(Date.now() + getTTLHours() * 60 * 60 * 1000);
 }
 
 const storage = multer.diskStorage({
@@ -43,7 +60,10 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
-  limits: { fileSize: MAX_SIZE, files: MAX_FILES },
+  // NOTE: multer needs the limit at middleware-creation time, so we keep a
+  // generous static cap here and enforce the live env cap per-request below
+  // (total-size check). Per-file cap is re-checked after upload as well.
+  limits: { fileSize: 500 * 1024 * 1024, files: MAX_FILES },
 });
 
 function cleanupFiles(fileList) {
@@ -59,10 +79,13 @@ router.post("/file", upload.array("files", MAX_FILES), async (req, res, next) =>
     }
 
     const totalSize = received.reduce((s, f) => s + f.size, 0);
-    if (totalSize > MAX_SIZE) {
+    const maxSize = getMaxSize();
+    const maxMb = getMaxMbLabel();
+    const overSized = received.find((f) => f.size > maxSize);
+    if (overSized || totalSize > maxSize) {
       cleanupFiles(received);
       return res.status(413).json({
-        message: `Total size exceeds the ${process.env.MAX_FILE_SIZE_MB || 500}MB limit.`,
+        message: `Total size exceeds the ${maxMb}MB limit.`,
       });
     }
 
@@ -89,13 +112,13 @@ router.post("/file", upload.array("files", MAX_FILES), async (req, res, next) =>
       files: files.map((f) => ({ name: f.name, size: f.size, mimeType: f.mimeType })),
       size: totalSize,
       expiresAt: transfer.expiresAt,
-      ttlHours: TTL_HOURS,
+      ttlHours: getTTLHours(),
       message: "Files uploaded. Share this 4-digit code.",
     });
   } catch (err) {
     cleanupFiles(req.files);
     if (err instanceof multer.MulterError) {
-      const maxMB = process.env.MAX_FILE_SIZE_MB || 500;
+      const maxMB = getMaxMbLabel();
       const msg =
         err.code === "LIMIT_FILE_SIZE"
           ? `File too large. Maximum size per file is ${maxMB}MB.`
@@ -131,7 +154,7 @@ router.post("/text", async (req, res, next) => {
       type: "text",
       size: transfer.size,
       expiresAt: transfer.expiresAt,
-      ttlHours: TTL_HOURS,
+      ttlHours: getTTLHours(),
       message: "Text saved. Share this 4-digit code.",
     });
   } catch (err) {
@@ -140,20 +163,32 @@ router.post("/text", async (req, res, next) => {
 });
 
 /* ---------- Expiry cleanup ---------- */
+// Deletes ONLY docs whose expiresAt has truly passed (full 24h window).
+// Never touches live docs. File deletions are best-effort per file.
 async function purgeExpired() {
-  const expired = await Transfer.find({ expiresAt: { $lte: new Date() } });
+  const now = new Date();
+  const expired = await Transfer.find(
+    { expiresAt: { $lte: now } },
+    { _id: 1, code: 1, files: 1 }
+  );
   for (const t of expired) {
-    (t.files || []).forEach((f) => fs.unlink(f.path, () => {}));
+    for (const f of t.files || []) {
+      try {
+        if (f && f.path && fs.existsSync(f.path)) await fs.promises.unlink(f.path);
+      } catch { /* ignore per-file errors */ }
+    }
   }
-  await Transfer.deleteMany({ expiresAt: { $lte: new Date() } });
-  if (expired.length) console.log(`Purged ${expired.length} expired transfers`);
+  const res = await Transfer.deleteMany({ expiresAt: { $lte: now } });
+  if (res.deletedCount) console.log(`Purged ${res.deletedCount} expired transfers`);
+  return res.deletedCount || 0;
 }
 
 async function claimByCode(code) {
+  // Clean first so an expired doc can never be served, then fetch.
   await purgeExpired();
   const transfer = await Transfer.findOne({ code });
   if (!transfer) return null;
-  if (transfer.expiresAt <= new Date()) return "expired";
+  if (new Date(transfer.expiresAt).getTime() <= Date.now()) return "expired";
   return transfer;
 }
 
@@ -172,11 +207,19 @@ router.get("/:code", async (req, res, next) => {
     const transfer = result;
 
     if (transfer.type === "file") {
-      const missing = transfer.files.find((f) => !fs.existsSync(f.path));
+      // NOTE: a file missing from disk (e.g. host restarted with an
+      // ephemeral uploads/ folder) must NOT delete the whole transfer or
+      // look like an early expiry. Report it, keep the doc until its real
+      // 24h expiresAt, and tell the owner to re-upload / use persistent disk.
+      const missing = transfer.files.find((f) => !f.path || !fs.existsSync(f.path));
       if (missing) {
-        cleanupFiles(transfer.files);
-        await Transfer.deleteOne({ _id: transfer._id });
-        return res.status(404).json({ message: "Files are no longer available on the server." });
+        return res.status(410).json({
+          message:
+            "Files are no longer available on this server instance (storage was reset). Please re-upload. For production, use a persistent disk/volume.",
+          code: transfer.code,
+          type: "file",
+          expiresAt: transfer.expiresAt,
+        });
       }
 
       return res.json({
@@ -233,8 +276,11 @@ async function authorizeFile(req, res) {
     res.status(404).json({ message: "File not found." });
     return null;
   }
-  if (!fs.existsSync(file.path)) {
-    res.status(404).json({ message: "File no longer available on the server." });
+  if (!file.path || !fs.existsSync(file.path)) {
+    res.status(410).json({
+      message:
+        "File is no longer available on this server instance (storage was reset). Please re-upload. For production, use a persistent disk/volume.",
+    });
     return null;
   }
 
